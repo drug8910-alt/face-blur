@@ -5,226 +5,515 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>얼굴 자동 블러</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f4f6;
-      color: #111827;
+    * { box-sizing: border-box; letter-spacing: 0; }
+
+    :root{
+      --bg: #f5f9fc;
+      --card: #ffffff;
+      --line: #dbe7f0;
+      --line-strong: #c8d8e5;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --muted-2: #8a94a6;
+      --sky: #dff3ff;
+      --sky-2: #edf8ff;
+      --sky-3: #f6fbff;
+      --sky-4: #79bfe8;
+      --sky-5: #4ea5d8;
+      --btn-dark: #111827;
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.05);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 12px;
     }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(211, 237, 252, 0.7) 0%, rgba(211, 237, 252, 0) 34%),
+        linear-gradient(180deg, #f8fbfe 0%, #f3f8fc 100%);
+      color: var(--text);
+    }
+
     .wrap {
       max-width: 1180px;
       margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+
+    .hero {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-title {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin: 0;
+      padding: 18px 24px;
+      font-size: 34px;
+      line-height: 1.15;
+      letter-spacing: 0;
+      font-weight: 900;
+      color: #14202f;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(237,247,255,0.96) 100%);
+      border: 1px solid rgba(205, 226, 239, 0.95);
+      border-radius: 22px;
+      box-shadow: 0 18px 36px rgba(74, 123, 154, 0.08);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.9;
+      color: var(--muted);
+      max-width: 900px;
+      padding-left: 8px;
+    }
+
+    .hero-sub span {
+      display: block;
+      padding-left: 10px;
+      text-indent: -10px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid #edf3f7;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.07);
       padding: 24px;
     }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 30px;
-    }
-    .desc {
-      color: #4b5563;
-      line-height: 1.6;
-      margin-bottom: 18px;
-    }
-    .panel {
-      background: #fff;
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-      margin-bottom: 18px;
-    }
-    .top-badges {
-      margin-bottom: 12px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: #eef2ff;
-      color: #4338ca;
-      font-size: 12px;
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 16px;
       font-weight: 700;
-      margin-right: 6px;
-      margin-bottom: 6px;
+      color: #223042;
+      letter-spacing: -0.01em;
     }
+
     .controls {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      grid-template-columns: 1.15fr 0.8fr 0.8fr;
+      gap: 16px;
       align-items: end;
     }
+
     .field label {
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .upload-box,
+    .select-box {
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .upload-box:focus-within,
+    .select-box:focus-within {
+      border-color: var(--sky-4);
+      box-shadow: 0 0 0 4px rgba(121,191,232,0.14);
+    }
+
+    .upload-box input[type="file"] {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
       font-size: 14px;
+      color: #243040;
+    }
+
+    .select-box select {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: #243040;
+      font-weight: 600;
+      min-height: 42px;
+    }
+
+    .top-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #86c8ea;
+      border: 1px solid #86c8ea;
+      color: #ffffff;
+      font-size: 12px;
       font-weight: 700;
     }
-    .field input[type="file"],
-    .field select {
-      width: 100%;
-    }
+
     .actions {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       margin-top: 18px;
     }
+
     button {
-      border: 0;
-      background: #111827;
-      color: white;
-      padding: 12px 16px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    button.secondary {
-      background: #6b7280;
-    }
-    button.warn {
-      background: #b45309;
-    }
-    button.accent {
-      background: #1d4ed8;
-    }
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .status {
-      margin-top: 14px;
-      color: #4b5563;
-      font-size: 14px;
-      line-height: 1.5;
-      white-space: pre-line;
-    }
-    .notice {
-      margin-top: 14px;
-      background: #eff6ff;
-      border: 2px solid #bfdbfe;
-      color: #1e3a8a;
+      border: none;
       border-radius: 14px;
-      padding: 14px 16px;
-      line-height: 1.7;
+      padding: 13px 16px;
       font-size: 14px;
       font-weight: 700;
+      cursor: pointer;
+      transition: transform .14s ease, opacity .14s ease, background .14s ease, box-shadow .14s ease;
     }
+
+
+    input,
+    select,
+    button,
+    label,
+    p,
+    h1,
+    h2,
+    div,
+    span {
+      letter-spacing: 0;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    #processBtn {
+      background: #86c8ea;
+      color: #0f2740;
+      box-shadow: 0 10px 22px rgba(134,200,234,0.24);
+    }
+
+    #processBtn:hover {
+      background: #78bfe5;
+    }
+
+    #downloadAllBtn,
+    #clearBtn {
+      background: var(--btn-dark);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(17,24,39,0.12);
+    }
+
+    .status {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-line;
+      font-weight: 600;
+    }
+
+    .status:empty {
+      display: none;
+    }
+
+    .notice {
+      margin-top: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%);
+      border: 1px solid #e5eef5;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .notice-inner {
+      display: block;
+    }
+
+    .notice-mark {
+      display: none;
+    }
+
+    .notice-title {
+      display: inline-flex;
+      align-items: center;
+      background: #eff7fd;
+      border: 1px solid #dcecf7;
+      color: #3b6b85;
+      border-radius: 999px;
+      padding: 8px 13px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .notice-copy {
+      color: #536273;
+      font-size: 13px;
+      line-height: 1.9;
+      font-weight: 600;
+    }
+
+    .notice-copy strong {
+      color: #1f2937;
+      font-weight: 800;
+    }
+
+    .notice-warn {
+      margin-top: 12px;
+      background: #86c8ea;
+      border: 1px solid #86c8ea;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.85;
+      font-weight: 700;
+    }
+
+    .result-panel {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid #edf3f7;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 22px;
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
     }
+
     .card {
-      background: #fff;
+      background: #ffffff;
+      border: 1px solid #edf2f6;
       border-radius: 18px;
       padding: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
     }
+
     .name {
-      font-size: 13px;
-      color: #4b5563;
-      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
       word-break: break-all;
+      font-weight: 700;
     }
+
     .canvas-wrap {
       position: relative;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      background: #e5e7eb;
+      background: #eef2f5;
+      border: 1px solid #ebf0f4;
     }
+
     canvas.main-canvas {
       width: 100%;
       display: block;
       background: #e5e7eb;
       cursor: crosshair;
     }
+
     .card-status {
       margin-top: 10px;
-      color: #4b5563;
-      font-size: 13px;
-      line-height: 1.5;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
       white-space: pre-line;
+      font-weight: 600;
     }
+
     .card-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 12px;
     }
-    .small-note {
-      margin-top: 8px;
+
+    .card-actions button {
+      background: #16202c;
+      color: #fff;
+      padding: 10px 13px;
+      border-radius: 12px;
       font-size: 12px;
-      color: #6b7280;
-      line-height: 1.5;
+      font-weight: 700;
+      box-shadow: none;
     }
+
+    .card-actions button.warn {
+      background: #83c6e8;
+      color: #10283f;
+    }
+
+    .card-actions button.secondary {
+      background: #6b7280;
+      color: #fff;
+    }
+
+    .small-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #758195;
+      line-height: 1.7;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid #eef3f6;
+      font-weight: 600;
+    }
+
     @media (max-width: 860px) {
+      .wrap {
+        padding: 20px 14px 32px;
+      }
+
+      .hero-title {
+        font-size: 28px;
+      }
+
+      .hero-sub {
+        font-size: 14px;
+      }
+
+      .panel,
+      .result-panel {
+        padding: 18px 16px;
+      }
+
       .controls {
         grid-template-columns: 1fr;
       }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+      .notice-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .notice-mark {
+        display: none;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
     }
-  </style>
+  
+
+</style>
+
 </head>
 <body>
   <div class="wrap">
-    <h1>얼굴 자동 블러</h1>
-    <div class="desc">
-      사진을 올리면 얼굴을 자동으로 찾아 자연스럽게 블러 처리합니다.
-      누락된 얼굴이 있으면 수동 추가를 눌러 드래그하면 얼굴형 타원 블러로 보정됩니다.
-    </div>
+    <section class="hero">
+      <h1 class="hero-title">얼굴 자동 블러</h1>
+      <p class="hero-sub">
+        <span>💬 사진 여러 장을 업로드하면 얼굴을 자동으로 찾아 자연스럽게 블러 처리합니다.</span>
+        <span>💬 누락된 얼굴은 수동 추가 버튼으로 직접 드래그해 보정할 수 있습니다.</span>
+      </p>
 
-    <div class="panel">
-      <div class="top-badges">
-        <span class="badge">원본 해상도 유지</span>
-        <span class="badge">얼굴 자동 감지</span>
-        <span class="badge">단체 사진 보완</span>
-        <span class="badge">수동 타원 블러</span>
-        <span class="badge">일괄 다운로드 지원</span>
-      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-title">🔎 사진 업로드 및 블러 설정</h2>
 
       <div class="controls">
         <div class="field">
-          <label for="imageInput">사진 선택</label>
-          <input type="file" id="imageInput" accept="image/*" multiple />
+          <label for="imageInput">① 사진 선택</label>
+          <div class="upload-box">
+            <input type="file" id="imageInput" accept="image/*" multiple />
+          </div>
         </div>
 
         <div class="field">
-          <label for="blurLevel">블러 정도</label>
-          <select id="blurLevel">
-            <option value="soft" selected>약하게</option>
-            <option value="strong">강하게</option>
-          </select>
+          <label for="blurLevel">② 블러 정도</label>
+          <div class="select-box">
+            <select id="blurLevel">
+              <option value="soft" selected>약하게</option>
+              <option value="strong">강하게</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="processMode">③ 처리 방식</label>
+          <div class="select-box">
+            <select id="processMode">
+              <option value="auto" selected>자동 블러</option>
+              <option value="manual">직접 선택</option>
+            </select>
+          </div>
         </div>
       </div>
+
 
       <div class="actions">
         <button id="processBtn">일괄 처리 시작</button>
-        <button id="downloadAllBtn" class="accent" disabled>전체 다운로드</button>
-        <button id="clearBtn" class="secondary">결과 지우기</button>
+        <button id="downloadAllBtn" disabled>전체 다운로드</button>
+        <button id="clearBtn">결과 모두 지우기</button>
       </div>
 
-      <div class="status" id="globalStatus">준비 중...</div>
+      <div class="status" id="globalStatus"></div>
 
       <div class="notice">
-        다운로드는 원본 해상도로 저장됩니다.<br>
-        전체 저장은 ZIP 파일로 한 번에 다운로드됩니다.<br>
-        자동으로 빠진 얼굴은 각 이미지의 수동 추가 버튼으로 보정하세요.<br><br>
+        <div class="notice-inner">
+          <div>
+            <div class="notice-title">［!］필수 확인</div>
 
-        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-          <span style="font-size:16px;">⚠️</span>
-          <b>필수확인</b>
+            <div class="notice-copy">
+              <strong>다운로드는 원본 해상도로 저장됩니다.</strong><br>
+              전체 저장은 <strong>ZIP 파일로 한 번에 다운로드</strong>됩니다.<br>
+              자동으로 빠진 얼굴은 각 이미지의 <strong>수동 추가 버튼</strong>으로 보정하세요.<br><br>
+
+              인물 모자이크(블러) 처리는
+              <strong>사진 한 장씩 필수 확인 후 처리하여 발송</strong> 부탁드립니다.
+            </div>
+
+            <div class="notice-warn">
+              모자이크 처리가 되지 않은 인물에 대한 초상권 관련 책임은 광고주 또는 대행사에 있으며
+              해당 사유로 발생하는 문제에 대해서는 당사에서 책임지지 않습니다.
+            </div>
+          </div>
         </div>
-
-        인물 모자이크(블러) 처리는<br>
-        사진 한 장씩 필수 확인 후 처리하여 발송 부탁드립니다.<br><br>
-
-        모자이크 처리가 되지 않은 인물에 대한 초상권 관련 책임은 광고주 또는 대행사에 있으며<br>
-        해당 사유로 발생하는 문제에 대해서는 윌메이드에서 책임지지 않는 점 안내드립니다.
       </div>
-    </div>
+    </section>
 
-    <div class="grid" id="previewGrid"></div>
+    <section class="result-panel">
+      <h2 class="section-title">🔎 처리 결과 미리보기</h2>
+      <div class="grid" id="previewGrid"></div>
+    </section>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
   <script type="module">
     import {
@@ -239,9 +528,174 @@
     const previewGrid = document.getElementById("previewGrid");
     const globalStatus = document.getElementById("globalStatus");
     const blurLevel = document.getElementById("blurLevel");
+    const processMode = document.getElementById("processMode");
 
     let faceDetector = null;
     let processedStates = [];
+
+    function getBlurPreset() {
+      const level = blurLevel.value;
+
+      if (level === "soft") {
+        return {
+          blurPx: 10,
+          blurPasses: 1,
+          expandX: 0.15,
+          expandY: 0.22,
+          ellipseW: 0.66,
+          ellipseH: 0.80,
+          featherScale: 1.15,
+          featherMin: 12
+        };
+      }
+
+      return {
+        blurPx: 18,
+        blurPasses: 3,
+        expandX: 0.24,
+        expandY: 0.32,
+        ellipseW: 0.80,
+        ellipseH: 0.96,
+        featherScale: 1.45,
+        featherMin: 22
+      };
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function rectArea(r) {
+      return Math.max(0, r.w) * Math.max(0, r.h);
+    }
+
+    function intersectionArea(a, b) {
+      const x1 = Math.max(a.x, b.x);
+      const y1 = Math.max(a.y, b.y);
+      const x2 = Math.min(a.x + a.w, b.x + b.w);
+      const y2 = Math.min(a.y + a.h, b.y + b.h);
+      const w = Math.max(0, x2 - x1);
+      const h = Math.max(0, y2 - y1);
+      return w * h;
+    }
+
+    function iou(a, b) {
+      const inter = intersectionArea(a, b);
+      const union = rectArea(a) + rectArea(b) - inter;
+      return union <= 0 ? 0 : inter / union;
+    }
+
+    function rectCenterDistance(a, b) {
+      const ax = a.x + a.w / 2;
+      const ay = a.y + a.h / 2;
+      const bx = b.x + b.w / 2;
+      const by = b.y + b.h / 2;
+      const dx = ax - bx;
+      const dy = ay - by;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function dedupeRects(rects) {
+      const sorted = [...rects].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const kept = [];
+
+      for (const rect of sorted) {
+        let overlapped = false;
+        for (const existing of kept) {
+          const overlap = iou(rect, existing);
+          const dist = rectCenterDistance(rect, existing);
+          const sizeRef = Math.max(rect.w, rect.h, existing.w, existing.h);
+          if (overlap > 0.18 || dist < sizeRef * 0.28) {
+            overlapped = true;
+            break;
+          }
+        }
+        if (!overlapped) kept.push(rect);
+      }
+      return kept;
+    }
+
+    function filterRects(rects, imgWidth, imgHeight) {
+      const imgArea = imgWidth * imgHeight;
+      return rects.filter((r) => {
+        const aspect = r.h / Math.max(r.w, 1);
+        const areaRatio = rectArea(r) / imgArea;
+        const minSize = Math.min(r.w, r.h);
+
+        if (minSize < 18) return false;
+        if (areaRatio < 0.00008) return false;
+        if (areaRatio > 0.18) return false;
+        if (aspect < 0.75 || aspect > 1.9) return false;
+        if ((r.score || 0) < 0.22) return false;
+        return true;
+      });
+    }
+
+    function expandRect(rect, imgWidth, imgHeight, ratioX, ratioY) {
+      const padX = rect.w * ratioX;
+      const padY = rect.h * ratioY;
+
+      let x = rect.x - padX;
+      let y = rect.y - padY;
+      let w = rect.w + padX * 2;
+      let h = rect.h + padY * 2;
+
+      x = clamp(x, 0, imgWidth);
+      y = clamp(y, 0, imgHeight);
+      w = clamp(w, 1, imgWidth - x);
+      h = clamp(h, 1, imgHeight - y);
+
+      return { x, y, w, h };
+    }
+
+    function normalizeManualRect(rect, imgWidth, imgHeight) {
+      const cx = rect.x + rect.w / 2;
+      const cy = rect.y + rect.h / 2;
+
+      const base = Math.max(rect.w, rect.h);
+      const faceW = base * 0.74;
+      const faceH = base * 0.92;
+
+      let x = cx - faceW / 2;
+      let y = cy - faceH / 2 - base * 0.06;
+      let w = faceW;
+      let h = faceH;
+
+      x = clamp(x, 0, imgWidth);
+      y = clamp(y, 0, imgHeight);
+      w = clamp(w, 1, imgWidth - x);
+      h = clamp(h, 1, imgHeight - y);
+
+      return { x, y, w, h, score: 1 };
+    }
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function createCanvasFromRegion(source, sx, sy, sw, sh, targetW, targetH, flipX = false) {
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+
+      if (flipX) {
+        ctx.translate(targetW, 0);
+        ctx.scale(-1, 1);
+      }
+
+      ctx.drawImage(source, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      return canvas;
+    }
 
     async function initModel() {
       globalStatus.textContent = "얼굴 감지 모델 불러오는 중...";
@@ -258,23 +712,526 @@
         minDetectionConfidence: 0.08
       });
 
-      globalStatus.textContent = "준비 완료";
+      globalStatus.textContent = "";
     }
 
-    processBtn.addEventListener("click", () => {
-      alert("기존 기능 그대로 유지됨 (생략)");
+    async function detectFacesOnCanvas(canvas, offsetX, offsetY, scaleBackX, scaleBackY, sourceW, flipX = false) {
+      const result = faceDetector.detect(canvas);
+      const detections = result?.detections || [];
+      const found = [];
+
+      for (const det of detections) {
+        const b = det.boundingBox;
+        if (!b) continue;
+
+        let ox = b.originX;
+        if (flipX) {
+          ox = sourceW - (b.originX + b.width);
+        }
+
+        found.push({
+          x: offsetX + ox * scaleBackX,
+          y: offsetY + b.originY * scaleBackY,
+          w: b.width * scaleBackX,
+          h: b.height * scaleBackY,
+          score: det.categories?.[0]?.score || 0.5
+        });
+      }
+
+      return found;
+    }
+
+    async function detectFacesMultiPass(img) {
+      const results = [];
+      const preset = getBlurPreset();
+
+      const scales = [1, 1.5, 2.2, 3.0];
+      for (const scale of scales) {
+        const targetW = Math.max(1, Math.round(img.width * scale));
+        const targetH = Math.max(1, Math.round(img.height * scale));
+
+        const normalCanvas = createCanvasFromRegion(
+          img, 0, 0, img.width, img.height, targetW, targetH, false
+        );
+        const normal = await detectFacesOnCanvas(
+          normalCanvas, 0, 0, 1 / scale, 1 / scale, targetW, false
+        );
+        results.push(...normal);
+
+        const flippedCanvas = createCanvasFromRegion(
+          img, 0, 0, img.width, img.height, targetW, targetH, true
+        );
+        const flipped = await detectFacesOnCanvas(
+          flippedCanvas, 0, 0, 1 / scale, 1 / scale, targetW, true
+        );
+        results.push(...flipped);
+      }
+
+      const isPortrait = img.height > img.width * 1.15;
+      const tileCols = isPortrait ? 3 : 4;
+      const tileRows = isPortrait ? 4 : 3;
+      const tileW = img.width / tileCols;
+      const tileH = img.height / tileRows;
+
+      for (let row = 0; row < tileRows; row++) {
+        for (let col = 0; col < tileCols; col++) {
+          const sx = Math.floor(col * tileW);
+          const sy = Math.floor(row * tileH);
+          const sw = Math.floor(col === tileCols - 1 ? img.width - sx : tileW);
+          const sh = Math.floor(row === tileRows - 1 ? img.height - sy : tileH);
+
+          const targetW = Math.min(1800, sw * 2.2);
+          const targetH = Math.min(1800, sh * 2.2);
+
+          const tileCanvas = createCanvasFromRegion(img, sx, sy, sw, sh, targetW, targetH, false);
+          const part = await detectFacesOnCanvas(tileCanvas, sx, sy, sw / targetW, sh / targetH, targetW, false);
+          results.push(...part);
+
+          const tileFlipCanvas = createCanvasFromRegion(img, sx, sy, sw, sh, targetW, targetH, true);
+          const partFlip = await detectFacesOnCanvas(tileFlipCanvas, sx, sy, sw / targetW, sh / targetH, targetW, true);
+          results.push(...partFlip);
+        }
+      }
+
+      const expanded = results.map((r) => {
+        const rect = expandRect(r, img.width, img.height, preset.expandX, preset.expandY);
+        return { ...rect, score: r.score };
+      });
+
+      const filtered = filterRects(expanded, img.width, img.height);
+      return dedupeRects(filtered);
+    }
+
+    function applyBlurRegion(ctx, originalImage, rect, preset) {
+      const cx = rect.x + rect.w / 2;
+      const cy = rect.y + rect.h / 2 - rect.h * 0.04;
+
+      const ellipseW = rect.w * preset.ellipseW;
+      const ellipseH = rect.h * preset.ellipseH;
+
+      const feather = Math.max(
+        preset.featherMin,
+        Math.round((preset.blurPx * preset.blurPasses) * preset.featherScale)
+      );
+
+      const padX = Math.round(feather + ellipseW * 0.08);
+      const padY = Math.round(feather + ellipseH * 0.10);
+
+      const sx = Math.max(0, Math.floor(cx - ellipseW / 2 - padX));
+      const sy = Math.max(0, Math.floor(cy - ellipseH / 2 - padY));
+      const ex = Math.min(originalImage.width, Math.ceil(cx + ellipseW / 2 + padX));
+      const ey = Math.min(originalImage.height, Math.ceil(cy + ellipseH / 2 + padY));
+
+      const sw = ex - sx;
+      const sh = ey - sy;
+
+      if (sw < 2 || sh < 2) return;
+
+      const baseCanvas = document.createElement("canvas");
+      baseCanvas.width = sw;
+      baseCanvas.height = sh;
+      const baseCtx = baseCanvas.getContext("2d");
+      baseCtx.drawImage(originalImage, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      let workingCanvas = baseCanvas;
+
+      for (let i = 0; i < (preset.blurPasses || 1); i++) {
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = sw;
+        tempCanvas.height = sh;
+        const tempCtx = tempCanvas.getContext("2d");
+        tempCtx.filter = `blur(${preset.blurPx}px)`;
+        tempCtx.drawImage(workingCanvas, 0, 0);
+        workingCanvas = tempCanvas;
+      }
+
+      const maskCanvas = document.createElement("canvas");
+      maskCanvas.width = sw;
+      maskCanvas.height = sh;
+      const mctx = maskCanvas.getContext("2d");
+
+      const localCx = cx - sx;
+      const localCy = cy - sy;
+
+      mctx.save();
+      mctx.translate(localCx, localCy);
+      mctx.scale(ellipseW / Math.max(ellipseH, 1), 1);
+
+      const radius = ellipseH / 2;
+      const grad = mctx.createRadialGradient(0, 0, radius * 0.12, 0, 0, radius);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.40, "rgba(255,255,255,1)");
+      grad.addColorStop(0.72, "rgba(255,255,255,0.95)");
+      grad.addColorStop(0.90, "rgba(255,255,255,0.45)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+
+      mctx.fillStyle = grad;
+      mctx.beginPath();
+      mctx.arc(0, 0, radius, 0, Math.PI * 2);
+      mctx.closePath();
+      mctx.fill();
+      mctx.restore();
+
+      const finalCanvas = document.createElement("canvas");
+      finalCanvas.width = sw;
+      finalCanvas.height = sh;
+      const finalCtx = finalCanvas.getContext("2d");
+      finalCtx.drawImage(workingCanvas, 0, 0);
+      finalCtx.globalCompositeOperation = "destination-in";
+      finalCtx.drawImage(maskCanvas, 0, 0);
+
+      ctx.drawImage(finalCanvas, sx, sy);
+    }
+
+    function renderStateToCanvas(targetCanvas, image, autoRects, manualRects) {
+      const ctx = targetCanvas.getContext("2d");
+      const preset = getBlurPreset();
+
+      ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+      ctx.drawImage(image, 0, 0, targetCanvas.width, targetCanvas.height);
+
+      for (const r of autoRects) {
+        applyBlurRegion(ctx, image, r, preset);
+      }
+
+      for (const r of manualRects) {
+        applyBlurRegion(ctx, image, r, preset);
+      }
+    }
+
+    function redrawPreview(state) {
+      const { previewCanvas, previewCtx, outputCanvas, image } = state;
+
+      previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      previewCtx.drawImage(outputCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
+
+      if (state.isDrawing && state.currentDraftRect) {
+        const raw = state.currentDraftRect;
+        const preview = normalizeManualRect(raw, image.width, image.height);
+
+        const scaleX = previewCanvas.width / outputCanvas.width;
+        const scaleY = previewCanvas.height / outputCanvas.height;
+
+        previewCtx.save();
+        previewCtx.lineWidth = 2;
+        previewCtx.strokeStyle = "#6fb7de";
+        previewCtx.setLineDash([6, 5]);
+        previewCtx.beginPath();
+        previewCtx.ellipse(
+          (preview.x + preview.w / 2) * scaleX,
+          (preview.y + preview.h / 2) * scaleY,
+          (preview.w / 2) * scaleX,
+          (preview.h / 2) * scaleY,
+          0,
+          0,
+          Math.PI * 2
+        );
+        previewCtx.stroke();
+        previewCtx.restore();
+      }
+    }
+
+    function buildSummaryText(state) {
+      const modeText = processMode.options[processMode.selectedIndex].text;
+      return [
+        "완료",
+        `처리 방식: ${modeText}`,
+        `자동 블러: ${state.autoRects.length}개`,
+        `수동 추가: ${state.manualRects.length}개`,
+        `현재 블러: ${blurLevel.options[blurLevel.selectedIndex].text}`
+      ].join("\n");
+    }
+
+    function refreshAllRenderedImages() {
+      for (const state of processedStates) {
+        renderStateToCanvas(state.outputCanvas, state.image, state.autoRects, state.manualRects);
+        redrawPreview(state);
+        state.statusEl.textContent = buildSummaryText(state);
+      }
+    }
+
+    function addManualBlurFeature(state, toggleBtn, undoBtn) {
+      let drawing = false;
+      let startX = 0;
+      let startY = 0;
+
+      const getImageCoords = (event) => {
+        const rect = state.previewCanvas.getBoundingClientRect();
+        const scaleX = state.outputCanvas.width / rect.width;
+        const scaleY = state.outputCanvas.height / rect.height;
+        const x = (event.clientX - rect.left) * scaleX;
+        const y = (event.clientY - rect.top) * scaleY;
+        return { x, y };
+      };
+
+      state.previewCanvas.addEventListener("mousedown", (e) => {
+        if (!state.manualMode) return;
+        drawing = true;
+        state.isDrawing = true;
+        const pos = getImageCoords(e);
+        startX = pos.x;
+        startY = pos.y;
+        state.currentDraftRect = { x: startX, y: startY, w: 1, h: 1 };
+        redrawPreview(state);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!state.manualMode || !drawing) return;
+        const pos = getImageCoords(e);
+        const x = Math.min(startX, pos.x);
+        const y = Math.min(startY, pos.y);
+        const w = Math.abs(pos.x - startX);
+        const h = Math.abs(pos.y - startY);
+        state.currentDraftRect = { x, y, w, h };
+        redrawPreview(state);
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!state.manualMode || !drawing) return;
+        drawing = false;
+        state.isDrawing = false;
+
+        if (state.currentDraftRect && state.currentDraftRect.w > 12 && state.currentDraftRect.h > 12) {
+          const normalized = normalizeManualRect(
+            state.currentDraftRect,
+            state.image.width,
+            state.image.height
+          );
+          state.manualRects.push(normalized);
+          renderStateToCanvas(state.outputCanvas, state.image, state.autoRects, state.manualRects);
+        }
+
+        state.currentDraftRect = null;
+        redrawPreview(state);
+        state.statusEl.textContent = buildSummaryText(state);
+        undoBtn.disabled = state.manualRects.length === 0;
+      });
+
+      toggleBtn.addEventListener("click", () => {
+        state.manualMode = !state.manualMode;
+        toggleBtn.textContent = state.manualMode ? "수동 추가 종료" : "수동 추가";
+        toggleBtn.className = "warn";
+      });
+
+      undoBtn.addEventListener("click", () => {
+        state.manualRects.pop();
+        renderStateToCanvas(state.outputCanvas, state.image, state.autoRects, state.manualRects);
+        redrawPreview(state);
+        state.statusEl.textContent = buildSummaryText(state);
+        undoBtn.disabled = state.manualRects.length === 0;
+      });
+    }
+
+    function dataURLToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function downloadAllImagesAsZip() {
+      if (!processedStates.length) return;
+
+      const zip = new JSZip();
+
+      for (const state of processedStates) {
+        const safeName = state.fileName.replace(/\.[^/.]+$/, "");
+        const dataUrl = state.outputCanvas.toDataURL("image/png");
+        const blob = dataURLToBlob(dataUrl);
+        zip.file(`${safeName}_blur.png`, blob);
+      }
+
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+      triggerBlobDownload(zipBlob, "face-blur-results.zip");
+    }
+
+    async function processFile(file) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "name";
+      nameEl.textContent = file.name;
+
+      const canvasWrap = document.createElement("div");
+      canvasWrap.className = "canvas-wrap";
+
+      const previewCanvas = document.createElement("canvas");
+      previewCanvas.className = "main-canvas";
+
+      const statusEl = document.createElement("div");
+      statusEl.className = "card-status";
+      statusEl.textContent = "이미지 준비 중...";
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const downloadBtn = document.createElement("button");
+      downloadBtn.textContent = "다운로드";
+      downloadBtn.disabled = true;
+
+      const manualBtn = document.createElement("button");
+      manualBtn.textContent = "수동 추가";
+      manualBtn.className = "warn";
+      manualBtn.disabled = true;
+
+      const undoBtn = document.createElement("button");
+      undoBtn.textContent = "되돌리기";
+      undoBtn.className = "secondary";
+      undoBtn.disabled = true;
+
+      actions.appendChild(downloadBtn);
+      actions.appendChild(manualBtn);
+      actions.appendChild(undoBtn);
+
+      canvasWrap.appendChild(previewCanvas);
+      card.appendChild(nameEl);
+      card.appendChild(canvasWrap);
+      card.appendChild(statusEl);
+      card.appendChild(actions);
+
+      const smallNote = document.createElement("div");
+      smallNote.className = "small-note";
+      smallNote.textContent = "직접 선택 모드에서는 수동 추가를 누른 뒤 얼굴 부분만 드래그하세요.";
+      card.appendChild(smallNote);
+
+      previewGrid.appendChild(card);
+
+      try {
+        const img = await loadImageFromFile(file);
+
+        const outputCanvas = document.createElement("canvas");
+        outputCanvas.width = img.width;
+        outputCanvas.height = img.height;
+
+        const previewMaxWidth = 900;
+        const previewScale = Math.min(1, previewMaxWidth / img.width);
+        previewCanvas.width = Math.round(img.width * previewScale);
+        previewCanvas.height = Math.round(img.height * previewScale);
+
+        const previewCtx = previewCanvas.getContext("2d");
+
+        let autoRects = [];
+        const selectedMode = processMode.value;
+
+        if (selectedMode === "auto") {
+          statusEl.textContent = "얼굴 찾는 중...";
+          autoRects = await detectFacesMultiPass(img);
+        }
+
+        const state = {
+          fileName: file.name,
+          image: img,
+          outputCanvas,
+          previewCanvas,
+          previewCtx,
+          autoRects,
+          manualRects: [],
+          manualMode: selectedMode === "manual",
+          isDrawing: false,
+          currentDraftRect: null,
+          statusEl
+        };
+
+        renderStateToCanvas(outputCanvas, img, autoRects, []);
+        redrawPreview(state);
+        statusEl.textContent = buildSummaryText(state);
+
+        addManualBlurFeature(state, manualBtn, undoBtn);
+
+        manualBtn.disabled = false;
+        downloadBtn.disabled = false;
+
+        if (selectedMode === "manual") {
+          manualBtn.textContent = "수동 추가 종료";
+          manualBtn.className = "warn";
+        }
+
+        downloadBtn.addEventListener("click", () => {
+          const safeName = file.name.replace(/\.[^/.]+$/, "");
+          const dataUrl = state.outputCanvas.toDataURL("image/png");
+          const blob = dataURLToBlob(dataUrl);
+          triggerBlobDownload(blob, `${safeName}_blur.png`);
+        });
+
+        processedStates.push(state);
+      } catch (error) {
+        console.error(error);
+        statusEl.textContent = "오류가 발생했어요. 다른 사진으로 다시 시도해주세요.";
+      }
+    }
+
+    processBtn.addEventListener("click", async () => {
+      const files = [...imageInput.files];
+      if (!files.length) {
+        alert("먼저 사진을 선택해주세요.");
+        return;
+      }
+
+      processBtn.disabled = true;
+      clearBtn.disabled = true;
+      downloadAllBtn.disabled = true;
+      previewGrid.innerHTML = "";
+      processedStates = [];
+      globalStatus.textContent = `총 ${files.length}장 처리 중...`;
+
+      for (let i = 0; i < files.length; i++) {
+        globalStatus.textContent = `총 ${files.length}장 중 ${i + 1}번째 처리 중...`;
+        await processFile(files[i]);
+      }
+
+      globalStatus.textContent = "전체 작업 완료";
+      processBtn.disabled = false;
+      clearBtn.disabled = false;
+      downloadAllBtn.disabled = processedStates.length === 0;
+    });
+
+    blurLevel.addEventListener("change", () => {
+      if (!processedStates.length) return;
+      refreshAllRenderedImages();
+      globalStatus.textContent = `블러 정도가 "${blurLevel.options[blurLevel.selectedIndex].text}"로 반영되었습니다.`;
+    });
+
+    processMode.addEventListener("change", () => {
+      if (processedStates.length) {
+        globalStatus.textContent = `처리 방식은 새로 일괄 처리할 때 "${processMode.options[processMode.selectedIndex].text}"로 적용됩니다.`;
+      }
+    });
+
+    downloadAllBtn.addEventListener("click", async () => {
+      if (!processedStates.length) return;
+      downloadAllBtn.disabled = true;
+      globalStatus.textContent = `총 ${processedStates.length}장 ZIP 압축 중...`;
+      await downloadAllImagesAsZip();
+      globalStatus.textContent = "전체 ZIP 다운로드 완료";
+      downloadAllBtn.disabled = false;
     });
 
     clearBtn.addEventListener("click", () => {
       previewGrid.innerHTML = "";
       imageInput.value = "";
       processedStates = [];
-      globalStatus.textContent = "준비 완료";
+      globalStatus.textContent = "";
       downloadAllBtn.disabled = true;
     });
 
-    initModel().catch(() => {
-      globalStatus.textContent = "모델 로딩 실패";
+    initModel().catch((error) => {
+      console.error(error);
+      globalStatus.textContent = "모델 로딩 중 오류가 났어요. 새로고침 후 다시 시도해주세요.";
     });
   </script>
 </body>
